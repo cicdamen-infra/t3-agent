@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 # Agent sandbox image: T3 Code server (upstream release) + Claude Code + dev toolchain.
 # Build:  docker build -t t3-agent .
 # Every version is pinned (base images by digest, tools by version). Downloads are checked against the checksum
