@@ -18,8 +18,8 @@ change its own image.
 | File | What it does |
 |---|---|
 | `Dockerfile` | Slim Node base image, the T3 server runtime, and the tools an agent needs. |
-| `.github/workflows/build.yml` | Builds and pushes `ghcr.io/cicdamen-infra/t3-agent:<t3 version>-<sha12>` on every push to `main`, and moves the tag `main` to it. |
-| `renovate.json` | Opens PRs for every pinned version in the Dockerfile and the workflow's actions. |
+| `.github/workflows/build.yml` | Builds and pushes `ghcr.io/cicdamen-infra/t3-agent:<t3 version>-<sha12>` on every push to `main`, and moves the tag `main` to it. On PRs it only builds (no push): that is the check automerge waits for. |
+| `renovate.json` | Opens PRs for every pinned version in the Dockerfile and the workflow's actions, and merges them itself once the PR build passes (node majors need approval on the Dependency Dashboard). |
 
 Tools in the image, and why:
 - **T3 Code server** (`t3`): what the T3 apps connect to. Runs as `t3 serve` on loopback; the Tailscale sidecar in
@@ -42,9 +42,10 @@ releases, 3 days for everything else.
 
 ## From a merged PR to running sandboxes
 
-1. Merge a Renovate PR here → CI builds the image and moves `:main`.
+1. Renovate opens a PR here; CI builds the image as a check. If it builds, Renovate merges the PR itself, CI builds
+   again on `main` and moves `:main`. Automerge is safe here because nothing reaches the cluster yet.
 2. Renovate in `homelab-k3s` sees `:main` move and opens a digest PR there.
-3. Merge that when no agent session is running: Argo syncs, and its `roll-sandboxes` hook recreates the sandbox
+3. Merge that by hand, when no agent session is running: Argo syncs, and its `roll-sandboxes` hook recreates the sandbox
    pods, which ends running sessions.
 
 Manual fallback in `homelab-k3s`: `scripts/bump-image.sh [tag]`.

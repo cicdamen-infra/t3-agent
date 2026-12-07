@@ -1,12 +1,17 @@
 # Builds the agent sandbox image and pushes it to GHCR.
 #   push to main  -> ghcr.io/cicdamen-infra/t3-agent:<t3 version>-<sha12>, and moves :main to it
 #   manual run    -> rebuild of main, same tags (e.g. to pick up fresh Debian packages)
+#   pull request  -> build only, no push: the check Renovate waits for before it automerges
 # homelab-k3s pins :main by digest; Renovate there opens a PR when :main moves.
 name: Build image
 
 on:
   push:
     branches: [main]
+    paths:
+      - Dockerfile
+      - .github/workflows/build.yml
+  pull_request:
     paths:
       - Dockerfile
       - .github/workflows/build.yml
@@ -44,7 +49,8 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -55,10 +61,10 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
           tags: |
             ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
-            ${{ github.ref_name == 'main' && format('{0}:main', env.IMAGE) || '' }}
+            ${{ github.event_name != 'pull_request' && github.ref_name == 'main' && format('{0}:main', env.IMAGE) || '' }}
           labels: |
             org.opencontainers.image.source=https://github.com/cicdamen-infra/t3-agent
             org.opencontainers.image.revision=${{ github.sha }}
@@ -68,4 +74,5 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Summary
+        if: github.event_name != 'pull_request'
         run: echo "Pushed \`${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"

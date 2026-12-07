@@ -50,6 +50,13 @@
         "ghcr.io/astral-sh/uv"
       ],
       "groupName": "sandbox tools"
+    },
+    {
+      "description": "Automerge everything here once the PR build passes. This repo only builds the image; the cluster changes only when the digest PR in homelab-k3s is merged, so that merge stays manual. Node majors still need approval (rule above).",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automerge": true
     }
   ]
 }
