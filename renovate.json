@@ -1,0 +1,55 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Europe/Amsterdam",
+  "minimumReleaseAge": "3 days",
+  "dependencyDashboard": true,
+  "prHourlyLimit": 0,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "ARGs annotated with '# renovate: datasource=... [depName=...]' in the Dockerfile",
+      "managerFilePatterns": [
+        "/^Dockerfile$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+)(?: depName=(?<depName>\\S+))?\\nARG \\w+=(?:(?<image>[^:@\\s]+(?:/[^:@\\s]+)*):)?(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ],
+      "depNameTemplate": "{{#if depName}}{{{depName}}}{{else}}{{{image}}}{{/if}}",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "T3 Code server: own PR per release, after 1 day (upstream releases often; the phone/Mac apps update to the same release)",
+      "matchPackageNames": [
+        "pingdotgg/t3code"
+      ],
+      "minimumReleaseAge": "1 day",
+      "commitMessageTopic": "T3 Code server"
+    },
+    {
+      "description": "Node major versions only on request (Dependency Dashboard)",
+      "matchPackageNames": [
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Group the tool bumps into one PR = one image build",
+      "matchPackageNames": [
+        "@anthropic-ai/claude-code",
+        "cli/cli",
+        "jdx/mise",
+        "pnpm",
+        "ghcr.io/astral-sh/uv"
+      ],
+      "groupName": "sandbox tools"
+    }
+  ]
+}

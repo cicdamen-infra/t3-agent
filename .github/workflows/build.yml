@@ -1,0 +1,71 @@
+# Builds the agent sandbox image and pushes it to GHCR.
+#   push to main  -> ghcr.io/cicdamen-infra/t3-agent:<t3 version>-<sha12>, and moves :main to it
+#   manual run    -> rebuild of main, same tags (e.g. to pick up fresh Debian packages)
+# homelab-k3s pins :main by digest; Renovate there opens a PR when :main moves.
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .github/workflows/build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/cicdamen-infra/t3-agent
+
+jobs:
+  build:
+    if: github.repository == 'cicdamen-infra/t3-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compute tags
+        id: tag
+        run: |
+          t3="$(sed -n 's/^ARG T3_VERSION=//p' Dockerfile)"
+          [ -n "$t3" ] || { echo "T3_VERSION not found in Dockerfile" >&2; exit 1; }
+          sha="$(git rev-parse --short=12 HEAD)"
+          echo "tag=${t3}-${sha}" >> "$GITHUB_OUTPUT"
+          echo "t3=${t3}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+            ${{ github.ref_name == 'main' && format('{0}:main', env.IMAGE) || '' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/cicdamen-infra/t3-agent
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.tag.outputs.t3 }}
+            org.opencontainers.image.description=T3 Code agent sandbox (t3 server + Claude Code)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Summary
+        run: echo "Pushed \`${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"
