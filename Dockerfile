@@ -12,7 +12,7 @@ ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13
 FROM ${UV_IMAGE} AS uv
 FROM ${NODE_SLIM_IMAGE}
 # renovate: datasource=github-releases depName=pingdotgg/t3code
-ARG T3_VERSION=0.1.14
+ARG T3_VERSION=0.1.15
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.27.0
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
