@@ -5,7 +5,7 @@
 # file of their release, so Renovate only has to bump the version.
 
 # renovate: datasource=docker
-ARG NODE_SLIM_IMAGE=node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+ARG NODE_SLIM_IMAGE=node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 # renovate: datasource=docker
 ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.13.13
 
