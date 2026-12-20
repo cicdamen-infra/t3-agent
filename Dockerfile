@@ -14,7 +14,7 @@ FROM ${NODE_SLIM_IMAGE}
 # renovate: datasource=github-releases depName=pingdotgg/t3code
 ARG T3_VERSION=0.1.17
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.30.0
+ARG PNPM_VERSION=12.30.1
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_CODE_VERSION=2.1.351
 # renovate: datasource=github-releases depName=cli/cli
