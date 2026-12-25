@@ -16,11 +16,11 @@ ARG T3_VERSION=0.1.17
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.30.1
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.353
+ARG CLAUDE_CODE_VERSION=2.1.355
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.108.0
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.14
+ARG MISE_VERSION=2026.12.15
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git git-lfs openssh-client gnupg \
