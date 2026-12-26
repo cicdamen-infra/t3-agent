@@ -16,7 +16,7 @@ ARG T3_VERSION=0.1.17
 # renovate: datasource=npm depName=pnpm
 ARG PNPM_VERSION=12.30.1
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.355
+ARG CLAUDE_CODE_VERSION=2.1.357
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.108.0
 # renovate: datasource=github-releases depName=jdx/mise
