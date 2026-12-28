@@ -14,13 +14,13 @@ FROM ${NODE_SLIM_IMAGE}
 # renovate: datasource=github-releases depName=pingdotgg/t3code
 ARG T3_VERSION=0.1.18
 # renovate: datasource=npm depName=pnpm
-ARG PNPM_VERSION=12.30.1
+ARG PNPM_VERSION=12.31.0
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_CODE_VERSION=2.1.358
 # renovate: datasource=github-releases depName=cli/cli
 ARG GH_VERSION=2.108.0
 # renovate: datasource=github-releases depName=jdx/mise
-ARG MISE_VERSION=2026.12.16
+ARG MISE_VERSION=2026.12.17
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl git git-lfs openssh-client gnupg \
